@@ -24,13 +24,31 @@ public class MainActivity extends AppCompatActivity {
         requestShizukuPermission();
 
         switchSensitivity.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            applySensitivityDefinition(isChecked);
-            Toast.makeText(this, isChecked ? "Sensi Setting: ON" : "Sensi Setting: OFF", Toast.LENGTH_SHORT).show();
+            if (isChecked) {
+                boolean ok = applySensitivityDefinition(true);
+                if (ok) {
+                    Toast.makeText(this, "Sensi Setting ON - Layar licin 100x aktif!", Toast.LENGTH_SHORT).show();
+                } else {
+                    switchSensitivity.setChecked(false);
+                }
+            } else {
+                applySensitivityDefinition(false);
+                Toast.makeText(this, "Sensi Setting OFF - Layar normal", Toast.LENGTH_SHORT).show();
+            }
         });
 
         switchGrafikMc.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            applyGrafikMc(isChecked);
-            Toast.makeText(this, isChecked ? "GRAFIK MC: ON" : "GRAFIK MC: OFF", Toast.LENGTH_SHORT).show();
+            if (isChecked) {
+                boolean ok = applyGrafikMc(true);
+                if (ok) {
+                    Toast.makeText(this, "GRAFIK MC ON", Toast.LENGTH_SHORT).show();
+                } else {
+                    switchGrafikMc.setChecked(false);
+                }
+            } else {
+                applyGrafikMc(false);
+                Toast.makeText(this, "GRAFIK MC OFF", Toast.LENGTH_SHORT).show();
+            }
         });
     }
 
@@ -45,56 +63,69 @@ public class MainActivity extends AppCompatActivity {
         return Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED;
     }
 
-    private void runShizukuCommand(String command) {
+    private boolean runShizukuCommand(String command) {
         if (!isShizukuReady()) {
-            Toast.makeText(this, "Izin Shizuku belum aktif!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Izin Shizuku belum aktif! Aktifkan dulu.", Toast.LENGTH_SHORT).show();
             requestShizukuPermission();
-            return;
+            return false;
         }
         try {
             ShizukuRemoteProcess process = Shizuku.newProcess(
                 new String[]{"sh", "-c", command}, null, null
             );
             process.waitFor();
+            return true;
         } catch (Exception e) {
             e.printStackTrace();
+            return false;
         }
     }
 
-    // Script Sensi Setting (dari TweakScripts.getInjectSmoothScript + reset)
-    private void applySensitivityDefinition(boolean enable) {
+    // ===== Sensi Setting: layar licin 100x via Shizuku =====
+    private boolean applySensitivityDefinition(boolean enable) {
         if (enable) {
-            String cmd = "settings put secure touch_slop 0\n" +
-                         "settings put secure touch_blocking_period 0\n" +
-                         "settings put secure long_press_timeout 150\n" +
-                         "settings put secure multi_press_timeout 100\n" +
-                         "settings put system pointer_speed 7";
-            runShizukuCommand(cmd);
+            // Tweak "licin 100x": nol toleransi geser, nol jeda sentuh, pointer max, animasi 0
+            String cmd =
+                "settings put secure touch_slop 0\n" +
+                "settings put secure touch_blocking_period 0\n" +
+                "settings put secure long_press_timeout 150\n" +
+                "settings put secure multi_press_timeout 100\n" +
+                "settings put system pointer_speed 7\n" +
+                "settings put global window_animation_scale 0\n" +
+                "settings put global transition_animation_scale 0\n" +
+                "settings put global animator_duration_scale 0";
+            return runShizukuCommand(cmd);
         } else {
-            String cmd = "settings put secure touch_slop 8\n" +
-                         "settings put secure touch_blocking_period 400\n" +
-                         "settings put secure long_press_timeout 400\n" +
-                         "settings put secure multi_press_timeout 300\n" +
-                         "settings put system pointer_speed 0";
-            runShizukuCommand(cmd);
+            String cmd =
+                "settings put secure touch_slop 8\n" +
+                "settings put secure touch_blocking_period 400\n" +
+                "settings put secure long_press_timeout 400\n" +
+                "settings put secure multi_press_timeout 300\n" +
+                "settings put system pointer_speed 0\n" +
+                "settings put global window_animation_scale 1\n" +
+                "settings put global transition_animation_scale 1\n" +
+                "settings put global animator_duration_scale 1";
+            return runShizukuCommand(cmd);
         }
     }
 
-    // Script GRAFIK MC (dari TweakScripts.getGrafikMCScript)
-    private void applyGrafikMc(boolean enable) {
+    // ===== GRAFIK MC: ANGLE + forceNearestFiltering =====
+    private boolean applyGrafikMc(boolean enable) {
         if (enable) {
             String features = "forceNearestFiltering";
-            String cmd = "settings put global angle_gl_driver_selection_pkgs com.dts.freefireth,com.dts.freefiremax\n" +
-                         "settings put global angle_gl_driver_selection_values angle,angle\n" +
-                         "setprop debug.angle.feature_overrides_enabled " + features + "\n" +
-                         "am force-stop com.dts.freefireth\n" +
-                         "am force-stop com.dts.freefiremax";
-            runShizukuCommand(cmd);
+            String cmd =
+                "settings put global angle_gl_driver_selection_pkgs com.dts.freefireth,com.dts.freefiremax\n" +
+                "settings put global angle_gl_driver_selection_values angle,angle\n" +
+                "setprop debug.angle.feature_overrides_enabled " + features + "\n" +
+                "am force-stop com.dts.freefireth\n" +
+                "am force-stop com.dts.freefiremax";
+            return runShizukuCommand(cmd);
         } else {
-            String cmd = "settings delete global angle_gl_driver_selection_pkgs\n" +
-                         "settings delete global angle_gl_driver_selection_values\n" +
-                         "setprop debug.angle.feature_overrides_enabled \"\"";
-            runShizukuCommand(cmd);
+            String cmd =
+                "settings delete global angle_gl_driver_selection_pkgs\n" +
+                "settings delete global angle_gl_driver_selection_values\n" +
+                "setprop debug.angle.feature_overrides_enabled \"\"";
+            return runShizukuCommand(cmd);
         }
     }
 }
