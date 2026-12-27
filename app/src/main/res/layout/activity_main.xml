@@ -7,6 +7,7 @@
     android:background="#0D1117"
     android:padding="16dp">
 
+    <!-- Header tanpa ID -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -22,7 +23,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="novaX mini"
+                android:text="novaX"
                 android:textColor="#FFFFFF"
                 android:textSize="22sp"
                 android:textStyle="bold"/>
@@ -33,18 +34,9 @@
                 android:textColor="#8B949E"
                 android:textSize="12sp"/>
         </LinearLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="#21262D"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="6dp"
-            android:text="ID: 54982295"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"/>
     </LinearLayout>
 
+    <!-- Card 1: Sensi Setting (tanpa deskripsi) -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -61,26 +53,14 @@
             android:padding="16dp"
             android:gravity="center_vertical">
 
-            <LinearLayout
+            <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Sensitivity Definition"
-                    android:textColor="#58A6FF"
-                    android:textSize="16sp"
-                    android:textStyle="bold"/>
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Mengoptimalkan parameter input-response secara sistemik tanpa memodifikasi resolusi statis atau nilai DPI native."
-                    android:textColor="#8B949E"
-                    android:textSize="12sp"/>
-            </LinearLayout>
+                android:text="Sensi Setting"
+                android:textColor="#58A6FF"
+                android:textSize="16sp"
+                android:textStyle="bold"/>
 
             <Switch
                 android:id="@+id/switchSensitivity"
@@ -91,6 +71,7 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- Card 2: GRAFIK MC (tanpa deskripsi) -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -106,26 +87,14 @@
             android:padding="16dp"
             android:gravity="center_vertical">
 
-            <LinearLayout
+            <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="GRAFIK MC"
-                    android:textColor="#58A6FF"
-                    android:textSize="16sp"
-                    android:textStyle="bold"/>
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Paksa ANGLE + forceNearestFiltering -> tekstur jadi kotak-kotak ala Minecraft."
-                    android:textColor="#8B949E"
-                    android:textSize="12sp"/>
-            </LinearLayout>
+                android:text="GRAFIK MC"
+                android:textColor="#58A6FF"
+                android:textSize="16sp"
+                android:textStyle="bold"/>
 
             <Switch
                 android:id="@+id/switchGrafikMc"
