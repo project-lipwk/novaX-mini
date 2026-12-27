@@ -21,9 +21,8 @@ public class MainActivity extends AppCompatActivity {
         switchSensitivity = findViewById(R.id.switchSensitivity);
         switchGrafikMc = findViewById(R.id.switchGrafikMc);
 
-        // Cek izin Shizuku saat pertama buka
         if (isShizukuReady()) {
-            // udah siap
+            // siap
         } else {
             requestShizukuPermission();
         }
@@ -42,9 +41,7 @@ public class MainActivity extends AppCompatActivity {
                     switchSensitivity.setChecked(false);
                 }
             } else {
-                if (isShizukuReady()) {
-                    applySensitivityDefinition(false);
-                }
+                if (isShizukuReady()) applySensitivityDefinition(false);
                 Toast.makeText(this, "Sensi Setting OFF - Layar normal", Toast.LENGTH_SHORT).show();
             }
         });
@@ -63,9 +60,7 @@ public class MainActivity extends AppCompatActivity {
                     switchGrafikMc.setChecked(false);
                 }
             } else {
-                if (isShizukuReady()) {
-                    applyGrafikMc(false);
-                }
+                if (isShizukuReady()) applyGrafikMc(false);
                 Toast.makeText(this, "GRAFIK MC OFF", Toast.LENGTH_SHORT).show();
             }
         });
@@ -105,8 +100,19 @@ public class MainActivity extends AppCompatActivity {
             return false;
         }
         try {
-            ShizukuRemoteProcess process = Shizuku.newProcess(
-                new String[]{"sh", "-c", command}, null, null
+            java.lang.reflect.Method method = Shizuku.class.getDeclaredMethod(
+                "newProcess",
+                String[].class,
+                String[].class,
+                String.class
+            );
+            method.setAccessible(true);
+
+            ShizukuRemoteProcess process = (ShizukuRemoteProcess) method.invoke(
+                null,
+                new String[]{"sh", "-c", command},
+                null,
+                null
             );
             process.waitFor();
             return true;
