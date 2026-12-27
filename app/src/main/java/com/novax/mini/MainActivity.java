@@ -2,7 +2,10 @@ package com.novax.mini;
 
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.Switch;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import rikka.shizuku.Shizuku;
@@ -11,7 +14,9 @@ import rikka.shizuku.ShizukuRemoteProcess;
 public class MainActivity extends AppCompatActivity {
 
     Switch switchSensitivity, switchGrafikMc;
+    TextView tvShizukuStatus;
     private static final int SHIZUKU_PERMISSION_REQUEST_CODE = 100;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,10 +25,21 @@ public class MainActivity extends AppCompatActivity {
 
         switchSensitivity = findViewById(R.id.switchSensitivity);
         switchGrafikMc = findViewById(R.id.switchGrafikMc);
+        tvShizukuStatus = findViewById(R.id.tvShizukuStatus);
+
+        updateShizukuStatus();
 
         if (!isShizukuReady()) {
             requestShizukuPermission();
         }
+
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                updateShizukuStatus();
+                handler.postDelayed(this, 2000);
+            }
+        }, 2000);
 
         switchSensitivity.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (isChecked) {
@@ -60,6 +76,24 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 if (isShizukuReady()) applyGrafikMc(false);
                 Toast.makeText(this, "GRAFIK MC OFF", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        handler.removeCallbacksAndMessages(null);
+    }
+
+    private void updateShizukuStatus() {
+        runOnUiThread(() -> {
+            if (isShizukuReady()) {
+                tvShizukuStatus.setText("Status Shizuku: AKTIF ✓ (Siap digunakan)");
+                tvShizukuStatus.setTextColor(0xFF3FB950);
+            } else {
+                tvShizukuStatus.setText("Status Shizuku: BELUM AKTIF ✗ (Aktifkan via Wireless Debugging)");
+                tvShizukuStatus.setTextColor(0xFFF85149);
             }
         });
     }
