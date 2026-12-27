@@ -21,10 +21,20 @@ public class MainActivity extends AppCompatActivity {
         switchSensitivity = findViewById(R.id.switchSensitivity);
         switchGrafikMc = findViewById(R.id.switchGrafikMc);
 
-        requestShizukuPermission();
+        // Cek izin Shizuku saat pertama buka
+        if (isShizukuReady()) {
+            // udah siap
+        } else {
+            requestShizukuPermission();
+        }
 
         switchSensitivity.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (isChecked) {
+                if (!isShizukuReady()) {
+                    switchSensitivity.setChecked(false);
+                    showShizukuNotActive();
+                    return;
+                }
                 boolean ok = applySensitivityDefinition(true);
                 if (ok) {
                     Toast.makeText(this, "Sensi Setting ON - Layar licin 100x aktif!", Toast.LENGTH_SHORT).show();
@@ -32,13 +42,20 @@ public class MainActivity extends AppCompatActivity {
                     switchSensitivity.setChecked(false);
                 }
             } else {
-                applySensitivityDefinition(false);
+                if (isShizukuReady()) {
+                    applySensitivityDefinition(false);
+                }
                 Toast.makeText(this, "Sensi Setting OFF - Layar normal", Toast.LENGTH_SHORT).show();
             }
         });
 
         switchGrafikMc.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (isChecked) {
+                if (!isShizukuReady()) {
+                    switchGrafikMc.setChecked(false);
+                    showShizukuNotActive();
+                    return;
+                }
                 boolean ok = applyGrafikMc(true);
                 if (ok) {
                     Toast.makeText(this, "GRAFIK MC ON", Toast.LENGTH_SHORT).show();
@@ -46,27 +63,45 @@ public class MainActivity extends AppCompatActivity {
                     switchGrafikMc.setChecked(false);
                 }
             } else {
-                applyGrafikMc(false);
+                if (isShizukuReady()) {
+                    applyGrafikMc(false);
+                }
                 Toast.makeText(this, "GRAFIK MC OFF", Toast.LENGTH_SHORT).show();
             }
         });
     }
 
+    private void showShizukuNotActive() {
+        Toast.makeText(this,
+            "Shizuku belum aktif! Buka aplikasi Shizuku dulu dan aktifkan via Wireless Debugging.",
+            Toast.LENGTH_LONG).show();
+        requestShizukuPermission();
+    }
+
     private void requestShizukuPermission() {
-        if (Shizuku.isPreV11() || Shizuku.getVersion() < 11) return;
-        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
-            Shizuku.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE);
+        try {
+            if (Shizuku.isPreV11() || Shizuku.getVersion() < 11) return;
+            if (!Shizuku.pingBinder()) return;
+            if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+                Shizuku.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
     private boolean isShizukuReady() {
-        return Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED;
+        try {
+            return Shizuku.pingBinder()
+                && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private boolean runShizukuCommand(String command) {
         if (!isShizukuReady()) {
-            Toast.makeText(this, "Izin Shizuku belum aktif! Aktifkan dulu.", Toast.LENGTH_SHORT).show();
-            requestShizukuPermission();
+            showShizukuNotActive();
             return false;
         }
         try {
@@ -77,14 +112,13 @@ public class MainActivity extends AppCompatActivity {
             return true;
         } catch (Exception e) {
             e.printStackTrace();
+            Toast.makeText(this, "Gagal eksekusi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
             return false;
         }
     }
 
-    // ===== Sensi Setting: layar licin 100x via Shizuku =====
     private boolean applySensitivityDefinition(boolean enable) {
         if (enable) {
-            // Tweak "licin 100x": nol toleransi geser, nol jeda sentuh, pointer max, animasi 0
             String cmd =
                 "settings put secure touch_slop 0\n" +
                 "settings put secure touch_blocking_period 0\n" +
@@ -109,7 +143,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // ===== GRAFIK MC: ANGLE + forceNearestFiltering =====
     private boolean applyGrafikMc(boolean enable) {
         if (enable) {
             String features = "forceNearestFiltering";
