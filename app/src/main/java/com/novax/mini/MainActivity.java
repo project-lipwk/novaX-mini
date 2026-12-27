@@ -21,9 +21,7 @@ public class MainActivity extends AppCompatActivity {
         switchSensitivity = findViewById(R.id.switchSensitivity);
         switchGrafikMc = findViewById(R.id.switchGrafikMc);
 
-        if (isShizukuReady()) {
-            // siap
-        } else {
+        if (!isShizukuReady()) {
             requestShizukuPermission();
         }
 
