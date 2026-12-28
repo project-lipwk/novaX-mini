@@ -69,7 +69,7 @@ public class MainActivity extends AppCompatActivity {
                 }
                 boolean ok = applyGrafikMc(true);
                 if (ok) {
-                    Toast.makeText(this, "GRAFIK MC ON", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "GRAFIK MC ON (Extreme Level)", Toast.LENGTH_SHORT).show();
                 } else {
                     switchGrafikMc.setChecked(false);
                 }
@@ -183,7 +183,8 @@ public class MainActivity extends AppCompatActivity {
 
     private boolean applyGrafikMc(boolean enable) {
         if (enable) {
-            String features = "forceNearestFiltering";
+            // LEVEL EKSTREM (level 2 dari TweakScripts)
+            String features = "forceNearestFiltering:disableAnisotropicFiltering:forceTextureLodOffset4";
             String cmd =
                 "settings put global angle_gl_driver_selection_pkgs com.dts.freefireth,com.dts.freefiremax\n" +
                 "settings put global angle_gl_driver_selection_values angle,angle\n" +
