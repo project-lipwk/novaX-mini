@@ -50,13 +50,13 @@ public class MainActivity extends AppCompatActivity {
                 }
                 boolean ok = applySensitivityDefinition(true);
                 if (ok) {
-                    Toast.makeText(this, "Sensi Setting ON - Layar licin 100x aktif!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Sensi Setting ON - Screen smooth 100x active!", Toast.LENGTH_SHORT).show();
                 } else {
                     switchSensitivity.setChecked(false);
                 }
             } else {
                 if (isShizukuReady()) applySensitivityDefinition(false);
-                Toast.makeText(this, "Sensi Setting OFF - Layar normal", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Sensi Setting OFF - Normal screen", Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -89,10 +89,10 @@ public class MainActivity extends AppCompatActivity {
     private void updateShizukuStatus() {
         runOnUiThread(() -> {
             if (isShizukuReady()) {
-                tvShizukuStatus.setText("Status Shizuku: AKTIF ✓ (Siap digunakan)");
+                tvShizukuStatus.setText("Shizuku Status: ACTIVE ✓ (Ready to use)");
                 tvShizukuStatus.setTextColor(0xFF3FB950);
             } else {
-                tvShizukuStatus.setText("Status Shizuku: BELUM AKTIF ✗ (Aktifkan via Wireless Debugging)");
+                tvShizukuStatus.setText("Shizuku Status: NOT ACTIVE ✗ (Enable via Wireless Debugging)");
                 tvShizukuStatus.setTextColor(0xFFF85149);
             }
         });
@@ -100,7 +100,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void showShizukuNotActive() {
         Toast.makeText(this,
-            "Shizuku belum aktif! Buka aplikasi Shizuku dulu dan aktifkan via Wireless Debugging.",
+            "Shizuku is not active! Open Shizuku app and enable via Wireless Debugging.",
             Toast.LENGTH_LONG).show();
         requestShizukuPermission();
     }
@@ -150,7 +150,7 @@ public class MainActivity extends AppCompatActivity {
             return true;
         } catch (Exception e) {
             e.printStackTrace();
-            Toast.makeText(this, "Gagal eksekusi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Execution failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
             return false;
         }
     }
